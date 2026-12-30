@@ -1,0 +1,15 @@
+.env
+.venv/
+runtime/
+**/__pycache__/
+**/.pytest_cache/
+**/node_modules/
+**/.expo/
+mobile/dist/
+frontend/dist/
+*.log
+.ipynb_checkpoints/
+data/ibm*.csv
+
+/mobile-sdk54-backup/
+/docs/FILE_MANIFEST.sha256

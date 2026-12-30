@@ -1,0 +1,11 @@
+.git
+.env
+**/__pycache__
+**/node_modules
+**/.expo
+runtime
+mobile
+notebooks
+docs
+frontend/dist
+**/.pytest_cache
