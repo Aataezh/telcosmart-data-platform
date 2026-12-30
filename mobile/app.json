@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "TelcoSmart Agent",
+    "slug": "telcosmart-agent",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "org.telcosmart.agent"
+    },
+    "ios": {
+      "bundleIdentifier": "org.telcosmart.agent"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ]
+  }
+}
