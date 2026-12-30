@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "TelcoSmart • Smart Data Platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "datasetId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Santé",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "02 Connexion admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@telcosmart.local\",\n  \"password\": \"TelcoDemo!2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Connexion 200',()=>pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token',pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Profil",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/me"
+      }
+    },
+    {
+      "name": "04 Liste datasets",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/datasets"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('datasetId',pm.response.json()[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Exploration",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/datasets/{{datasetId}}/rows?limit=10"
+      }
+    },
+    {
+      "name": "06 Qualité et corrélations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/datasets/{{datasetId}}/analysis"
+      }
+    },
+    {
+      "name": "07 KPI",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/analytics/kpis"
+      }
+    },
+    {
+      "name": "08 Création client",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"POSTMAN-{{$timestamp}}\",\n  \"profile\": {\n    \"tenure\": 1,\n    \"MonthlyCharges\": 115,\n    \"TotalCharges\": 115\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Créé',()=>pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('customerId',pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Prédire",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/customers/{{customerId}}/predict"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Score valide',()=>pm.expect(pm.response.json().score).to.be.within(0,1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Historique",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/customers/{{customerId}}/predictions"
+      }
+    },
+    {
+      "name": "11 Alertes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/alerts"
+      }
+    },
+    {
+      "name": "12 Intervention",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/retention-actions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"{{customerId}}\",\n  \"kind\": \"CALL\",\n  \"outcome\": \"CONTACTED\",\n  \"notes\": \"Test Postman\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "13 Actions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/retention-actions"
+      }
+    },
+    {
+      "name": "14 Métriques ML",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/models/metrics"
+      }
+    },
+    {
+      "name": "15 Supervision",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/admin/status"
+      }
+    },
+    {
+      "name": "16 Déconnexion",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/auth/logout"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+"""Optional Playwright browser smoke. Start backend on port 8000 first; set BASE_URL if needed."""
+import os,time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+BASE=os.getenv('BASE_URL','http://127.0.0.1:8000')
+OUT=Path(__file__).resolve().parents[1]/'docs'/'evidence'
+OUT.mkdir(exist_ok=True)
+with sync_playwright() as p:
+    launch={'headless':True}
+    if os.getenv('CHROMIUM_PATH'):launch['executable_path']=os.environ['CHROMIUM_PATH']
+    browser=p.chromium.launch(**launch)
+    page=browser.new_page(viewport={'width':1440,'height':1000})
+    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto(BASE);page.get_by_role('button',name='Admin',exact=True).click()
+    page.get_by_role('button',name='Se connecter',exact=True).click()
+    page.get_by_text('Clients opérationnels',exact=True).wait_for()
+    page.screenshot(path=str(OUT/'01-dashboard.png'),full_page=True)
+    page.get_by_role('link',name='Datasets & Analytics').click()
+    page.get_by_role('button',name='Qualité',exact=True).click()
+    page.get_by_text('Complétude',exact=True).wait_for()
+    page.screenshot(path=str(OUT/'02-data-quality.png'),full_page=True)
+    page.get_by_role('button',name='Corrélations',exact=True).click()
+    page.get_by_text('Corrélation de Pearson',exact=False).first.wait_for()
+    page.screenshot(path=str(OUT/'03-correlations.png'),full_page=True)
+    page.get_by_role('link',name='Clients',exact=True).click()
+    page.get_by_role('button',name='Nouveau client').click()
+    code='WEBTEST-'+str(int(time.time()))
+    page.get_by_label('Identifiant client').fill(code)
+    page.get_by_role('button',name='Enregistrer',exact=True).click()
+    page.get_by_role('heading',name=code).wait_for()
+    page.get_by_role('button',name='Prédire le churn').click()
+    page.get_by_text('Prédiction enregistrée.',exact=True).wait_for()
+    page.get_by_label('Notes').fill('Intervention de test navigateur')
+    page.get_by_role('button',name="Enregistrer l'intervention").click()
+    page.get_by_text('Intervention enregistrée.',exact=True).wait_for()
+    page.screenshot(path=str(OUT/'04-client-prediction.png'),full_page=True)
+    page.get_by_role('link',name='Fidélisation').click()
+    page.get_by_text(code,exact=True).wait_for()
+    page.get_by_role('link',name='Performance ML').click()
+    page.get_by_role('heading',name='Matrice de confusion · test').wait_for()
+    page.screenshot(path=str(OUT/'05-model-performance.png'),full_page=True)
+    assert not errors,errors
+    page.set_viewport_size({'width':390,'height':844})
+    page.get_by_role('button',name='Menu').click()
+    page.get_by_role('link',name='Vue d’ensemble').click()
+    page.get_by_text('Clients opérationnels',exact=True).wait_for()
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1')
+    page.screenshot(path=str(OUT/'06-responsive-web.png'),full_page=True)
+    browser.close()
+    print('PASS: login, dashboard, quality, correlations, customer creation, prediction, intervention, ML, responsive viewport; no JS errors.')

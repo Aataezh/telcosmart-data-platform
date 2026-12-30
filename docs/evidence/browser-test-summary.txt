@@ -1,0 +1,1 @@
+PASS: login, dashboard, quality, correlations, customer creation, prediction, intervention, ML, responsive viewport; no JS errors.

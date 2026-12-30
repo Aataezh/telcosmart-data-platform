@@ -1,0 +1,2 @@
+TypeScript --noEmit + Vite build: PASS. Warning: bundle > 500 kB.
+Expo export --platform android: PASS. Hermes bundle generated.
