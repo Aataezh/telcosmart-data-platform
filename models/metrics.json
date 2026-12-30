@@ -1,0 +1,133 @@
+{
+  "version": "telcosmart-bedaaae19baa-v1",
+  "source": "Données synthétiques TelcoSmart",
+  "dataset_sha256": "bedaaae19baa4416f6cff1de2458f96456367ad457dd326b75778b409d3c4686",
+  "sklearn_version": "1.8.0",
+  "samples": 1800,
+  "split": {
+    "train": 1080,
+    "validation": 360,
+    "test": 360
+  },
+  "selected": "Logistic Regression",
+  "selection_metric": "validation average precision",
+  "validation": {
+    "Logistic Regression": {
+      "accuracy": 0.7472222222222222,
+      "precision": 0.5945945945945946,
+      "recall": 0.22448979591836735,
+      "f1": 0.32592592592592595,
+      "roc_auc": 0.7204782676429351,
+      "average_precision": 0.5366692306908136,
+      "confusion_matrix": [
+        [
+          247,
+          15
+        ],
+        [
+          76,
+          22
+        ]
+      ],
+      "threshold": 0.5
+    },
+    "Random Forest": {
+      "accuracy": 0.7527777777777778,
+      "precision": 0.7647058823529411,
+      "recall": 0.1326530612244898,
+      "f1": 0.22608695652173913,
+      "roc_auc": 0.6992522199719582,
+      "average_precision": 0.5195947087920589,
+      "confusion_matrix": [
+        [
+          258,
+          4
+        ],
+        [
+          85,
+          13
+        ]
+      ],
+      "threshold": 0.5
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.7527777777777778,
+      "precision": 0.6666666666666666,
+      "recall": 0.1836734693877551,
+      "f1": 0.288,
+      "roc_auc": 0.6910733759152516,
+      "average_precision": 0.5028011696298395,
+      "confusion_matrix": [
+        [
+          253,
+          9
+        ],
+        [
+          80,
+          18
+        ]
+      ],
+      "threshold": 0.5
+    }
+  },
+  "test": {
+    "accuracy": 0.7388888888888889,
+    "precision": 0.54,
+    "recall": 0.2755102040816326,
+    "f1": 0.36486486486486486,
+    "roc_auc": 0.7147141299267801,
+    "average_precision": 0.4893053472596348,
+    "confusion_matrix": [
+      [
+        239,
+        23
+      ],
+      [
+        71,
+        27
+      ]
+    ],
+    "threshold": 0.5
+  },
+  "recommended_threshold": 0.25,
+  "threshold_selection": "validation maximum F1, grid 0.15..0.75",
+  "alert_test": {
+    "accuracy": 0.6555555555555556,
+    "precision": 0.4226190476190476,
+    "recall": 0.7244897959183674,
+    "f1": 0.5338345864661654,
+    "roc_auc": 0.7147141299267801,
+    "average_precision": 0.4893053472596348,
+    "confusion_matrix": [
+      [
+        165,
+        97
+      ],
+      [
+        27,
+        71
+      ]
+    ],
+    "threshold": 0.25
+  },
+  "historical_threshold_test": {
+    "accuracy": 0.725,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "roc_auc": 0.7147141299267801,
+    "average_precision": 0.4893053472596348,
+    "confusion_matrix": [
+      [
+        261,
+        1
+      ],
+      [
+        98,
+        0
+      ]
+    ],
+    "threshold": 0.75
+  },
+  "limitations": "Scores non calibrés; pas une preuve de performance réelle. Average precision ≠ intégrale PR trapézoïdale."
+}
