@@ -1,0 +1,2 @@
+# TelcoSmart Agent (React Native / Expo SDK 54)
+Consultez README.md à la racine (section Mobile). `npm ci && npx expo start --lan`. L'adresse de l'API est configurable dans l'écran login; utiliser l'IPv4 du PC. Expo SecureStore conserve le token. Fonctionnalités: authentification, KPI, liste et recherche paginée, création/modification profil avec champs Telco, prédiction, historique, alertes et saisie d'intervention. Le dossier dist contient un export Android (bundle Hermes) et ne constitue pas un APK. Le test sur appareil est une étape de validation à réaliser.
