@@ -1,0 +1,87 @@
+# Combine with root compose.yml; paths relative to root.
+services:
+  kafka:
+    image: apache/kafka:3.8.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes:
+      - kafka_data:/tmp/kraft-combined-logs
+    restart: unless-stopped
+  namenode:
+    image: apache/hadoop:3.3.6
+    user: root
+    entrypoint: ["/bin/bash","-c"]
+    command: ["if [ ! -d /data/name/current ]; then hdfs namenode -format -force -nonInteractive; fi; exec hdfs namenode"]
+    environment:
+      HADOOP_CONF_DIR: /conf
+      HDFS_NAMENODE_USER: root
+      HADOOP_HOME: /opt/hadoop
+    volumes:
+      - ./infra/hadoop:/conf:ro
+      - namenode_data:/data/name
+    ports:
+      - "127.0.0.1:9870:9870"
+    restart: unless-stopped
+  datanode:
+    image: apache/hadoop:3.3.6
+    user: root
+    entrypoint: ["/bin/bash","-c"]
+    command: ["exec hdfs datanode"]
+    environment:
+      HADOOP_CONF_DIR: /conf
+      HDFS_DATANODE_USER: root
+    volumes:
+      - ./infra/hadoop:/conf:ro
+      - datanode_data:/data/blocks
+    depends_on:
+      - namenode
+    restart: unless-stopped
+  outbox:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python","streaming/outbox_worker.py"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://telco:${POSTGRES_PASSWORD:-telcosmart_demo_db}@postgres:5432/telcosmart
+      DEMO_MODE: ${DEMO_MODE:-true}
+      JWT_SECRET: ${JWT_SECRET:-}
+      KAFKA_BOOTSTRAP: kafka:9092
+    volumes:
+      - runtime_data:/app/runtime
+    depends_on:
+      backend:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+    restart: unless-stopped
+  spark_archive:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.spark
+    command: ["spark-submit","--master","local[2]","--driver-memory","1g","--packages","org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3","/app/streaming/archive_events.py"]
+    volumes:
+      - ./streaming:/app/streaming:ro
+      - ./infra/hadoop:/conf:ro
+      - spark_cache:/root/.ivy2
+    depends_on:
+      - kafka
+      - namenode
+      - datanode
+    restart: on-failure
+volumes:
+  kafka_data:
+  namenode_data:
+  datanode_data:
+  spark_cache:
